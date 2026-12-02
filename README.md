@@ -1,4 +1,4 @@
-# sinoplasan-product-discovery-wizard
+
 # SinoPlaSan Product Discovery Wizard, v2
 
 Prototype of a 4-step guided product finder (Goal → Situation → Preferences → Safety → up to 3 picks).
