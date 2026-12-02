@@ -1,0 +1,133 @@
+{%- comment -%}
+  sections/product-finder.liquid  (Impact 6.x, Online Store 2.0)
+  Install: Online Store > Themes > Edit code > Sections > Add a new section "product-finder", paste this file.
+  Then in layout/theme.liquid, just before </body>, add:  {% section 'product-finder' %}
+  Open the wizard from ANY element:  <button type="button" data-pf-open="header">Finde dein Produkt</button>
+  Locations: header | homepage_hero | category_banner | product_page | cart
+
+  Product tags (see SinoPlaSan-products-with-wizard-tags.csv):
+    goal_energy goal_sleep goal_gut goal_immune goal_heart
+    sit_busy sit_sport sit_season | diet_vegan | form_capsule form_powder form_liquid
+    wizard_best (bestseller) | wizard_safe (approved for pregnant / nursing / medication; set by clinical owner)
+  Products load only when the wizard is opened (no page-speed cost).
+{%- endcomment -%}
+<div id="pf-root" data-stock="{{ section.settings.check_stock }}" data-currency="{{ shop.currency }}" data-locale="{{ request.locale.iso_code }}"
+ style="--pf-accent:{{ section.settings.accent }};--pf-cta:{{ section.settings.cta }};--pf-bg:{{ section.settings.bg }};--pf-ink:{{ section.settings.ink }};--pf-soft:{{ section.settings.soft }}"></div>
+<style>
+#pf-root{display:contents}
+.pf-ov{position:fixed;inset:0;background:rgba(0,12,4,.6);z-index:9999;display:none;align-items:stretch;justify-content:center;--pf-accent:#004443;--pf-cta:#fa8c53;--pf-bg:#fff;--pf-ink:#000c04;--pf-soft:#dcefe8}
+.pf-ov.pf-on{display:flex}
+.pf-md{background:var(--pf-bg);color:var(--pf-ink);width:100%;overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));font-size:16px;line-height:1.6}
+@media(min-width:768px){.pf-ov{align-items:center;padding:16px}.pf-md{max-width:600px;max-height:92vh;border-radius:24px;box-shadow:0 5px 15px rgba(0,12,4,.1)}}
+.pf-md h2{font-weight:800;font-size:22px;line-height:1.25;margin:0 0 8px;color:var(--pf-accent)}
+.pf-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pf-bar{height:8px;background:var(--pf-soft);border-radius:30px;overflow:hidden;margin:8px 0 16px}.pf-bar i{display:block;height:100%;background:var(--pf-accent)}
+.pf-lnk{background:none;border:0;color:inherit;text-decoration:underline;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;min-height:44px;padding:0 8px}
+.pf-opt{display:block;width:100%;text-align:left;min-height:48px;background:transparent;color:inherit;border:2px solid var(--pf-soft);border-radius:12px;padding:10px 16px;margin:8px 0;font:inherit;cursor:pointer}
+.pf-opt[aria-pressed="true"]{background:var(--pf-accent);border-color:var(--pf-accent);color:#fff}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px}.pf-chips .pf-opt{width:auto;margin:0}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:0;border-radius:12px;background:var(--pf-cta);color:#000c04;font-size:14px;font-weight:600;font-family:inherit;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-decoration:none}
+.pf-btn.pf-sec{background:transparent;color:var(--pf-accent);border:2px solid var(--pf-accent)}
+.pf-res{display:grid;grid-template-columns:96px 1fr;gap:6px 14px;padding:14px;border:1px solid var(--pf-soft);border-radius:18px;box-shadow:0 5px 15px rgba(0,12,4,.08);margin:14px 0;background:var(--pf-bg)}
+.pf-img img,.pf-img i{display:block;width:96px;height:96px;object-fit:contain;border-radius:14px;background:var(--pf-soft)}
+.pf-name{display:block;font-size:16px;line-height:1.35;margin:2px 0 4px}
+.pf-tag{display:inline-block;background:var(--pf-accent);color:#fff;border-radius:30px;padding:1px 10px;font-size:12px;font-weight:600;margin-bottom:4px}
+.pf-price{font-weight:800;font-size:18px;color:var(--pf-accent);margin-top:6px}
+.pf-acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.pf-acts .pf-btn{flex:1;padding:10px 12px;text-align:center}
+.pf-acts .pf-btn:last-child{flex:1.5}
+.pf-mu{opacity:.75;font-size:14px}
+.pf-note{background:#fff1dc;color:#3b2a00;border-radius:12px;padding:12px 16px;font-size:14px;margin:16px 0}.pf-note.pf-s{border:2px solid #fa8c53}
+.pf-err{color:#b00020;font-size:14px;min-height:22px}
+.pf-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#pf-ov :focus-visible{outline:3px solid #1fc0a5;outline-offset:2px}
+.pf-sr{position:absolute;left:-9999px}
+</style>
+{% raw %}
+<script>
+(function(){
+if(window.__pf)return;window.__pf=1;
+var root=document.getElementById("pf-root"),dl=window.dataLayer=window.dataLayer||[],P=null,loading=false,failed=false;
+var CUR=root.dataset.currency||"EUR",LOC=(root.dataset.locale||"de").replace("_","-"),st=root.getAttribute("style")||"";
+var CHK=root.dataset.stock==="true",MAP={"omega-3-algenol-dha-epa":["goal_heart","sit_busy","form_capsule","diet_vegan","wizard_best"],"omega-3-algenol-dha-epa-mit-geschmack-20ml":["goal_heart","sit_busy","form_liquid","diet_vegan","wizard_best"],"omega-3-algenol-pur-vit-e":["goal_heart","sit_busy","form_liquid","diet_vegan","wizard_best"],"magnesiumbisglycinat-180-kapseln":["goal_energy","sit_busy","sit_sport","form_capsule"],"vitamin-b-komplex":["goal_energy","sit_busy"],"eisen-40-mg-vitamin-c-40-mg":["goal_energy","sit_busy"],"astaxanthin-tropfen":["goal_immune","sit_season","sit_sport","form_liquid"],"quercetin-500-mg-mono":["goal_immune","sit_season"],"pma-zeolith-410-mg-100-kapseln":["goal_gut","sit_busy","form_capsule"],"pma-zeolith-100g-pulver":["goal_gut","sit_busy","form_powder"],"coenzym-q10-100-mg-mono":["goal_energy","sit_busy","sit_sport"],"eisen-flussig-mit-dattelextrakt":["goal_energy","sit_busy","form_liquid"],"jod-tropfen-150-µg":["goal_energy","sit_busy","form_liquid","diet_vegan","wizard_best"],"magnesium-8-fach-komplex-400-mg":["goal_energy","sit_busy","sit_sport","form_capsule","wizard_best"],"melatonin-1-mg-tropfen":["goal_sleep","sit_busy","form_liquid"],"omega-3-algenol-dha-epa-100-ml-mit-geschmack":["goal_heart","sit_busy","form_liquid","diet_vegan","wizard_best"],"zink-25-mg-tropfen":["goal_immune","sit_season","form_liquid"],"selen-10-µg-tropfen":["goal_immune","sit_season","form_liquid","diet_vegan"],"bifidobacterium-bifidum":["goal_gut","sit_busy","form_capsule"],"darmflora":["goal_gut","sit_busy","form_capsule"],"darmflora-probi-forte-em24":["goal_gut","sit_busy"],"vitamin-b12-duo-1000-µg-tropfen":["goal_energy","sit_busy","form_liquid"],"vitamin-b12-folsaure":["goal_energy","sit_busy"],"vitamin-d3-ol-1000-ie-tropfen":["goal_immune","sit_season","form_liquid"],"darmflora-30-aktiv":["goal_gut","sit_busy","form_capsule"],"acerola-vitamin-c-bio-pulver":["goal_immune","sit_season","form_powder"],"bio-zink-aus-guavenblattern-vitamin-c":["goal_immune","sit_season"]};
+function money(n){try{return new Intl.NumberFormat("de-DE",{style:"currency",currency:CUR}).format(n)}catch(e){return n.toFixed(2)+" "+CUR}}
+function track(e,d){dl.push(Object.assign({event:e},d||{}))}  /* never send answer values */
+var Q=[{t:"Was möchtest du unterstützen?",h:"Wähle ein Ziel.",k:"goal",o:[["energy","Energie"],["sleep","Schlaf"],["gut","Darm"],["immune","Immunsystem"],["heart","Herz"]]},
+{t:"Was passt am besten?",h:"Wähle eine Situation.",k:"sit",o:[["busy","Hektischer Alltag"],["sport","Regelmäßiges Training"],["plant","Pflanzliche Ernährung"],["none","Nicht sicher"]]}];
+var GL={energy:"Energie",sleep:"Schlaf",gut:"Darm",immune:"Immunsystem",heart:"Herz"},SL={busy:"einen hektischen Alltag",sport:"regelmäßiges Training",plant:"pflanzliche Ernährung"};
+var S={},opener=null,ov,md,live;
+function reset(){S={step:0,a:{},safety:null,conf:null,err:""}}reset();
+function build(){ov=document.createElement("div");ov.className="pf-ov";ov.id="pf-ov";ov.setAttribute("style",st);ov.innerHTML='<div class="pf-md" id="pf-md" role="dialog" aria-modal="true" aria-labelledby="pf-ttl"></div>';
+ live=document.createElement("div");live.className="pf-sr";live.setAttribute("aria-live","polite");document.body.appendChild(ov);document.body.appendChild(live);md=document.getElementById("pf-md")}
+function has(p,t){return p.tags.indexOf(t)>-1}
+function load(cb){if(P)return cb();if(loading)return;loading=true;failed=false;
+ fetch("/collections/all/products.json?limit=250").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  P=j.products.map(function(p){var v=p.variants.filter(function(x){return x.available})[0];return{id:p.id,n:p.title,url:"/products/"+p.handle,img:p.images[0]?p.images[0].src:"",tags:(p.tags||[]).concat(MAP[p.handle]||[]),stock:!CHK||!!v,variant:(v||p.variants[0]).id,price:parseFloat((v||p.variants[0]).price)}});
+  loading=false;cb()}).catch(function(){loading=false;failed=true;draw()})}
+function pick(){var a=S.a,risk=S.safety!=="none";
+ var el=P.filter(function(p){return p.stock&&(!risk||has(p,"wizard_safe"))&&(a.diet!=="vegan"||has(p,"diet_vegan"))});
+ var r=el.map(function(p){var s=0,w=[];if(has(p,"goal_"+a.goal)){s+=5;w.push("zu deinem Ziel „"+GL[a.goal]+"“")}
+  if(a.sit==="plant"?has(p,"diet_vegan"):(a.sit!=="none"&&has(p,"sit_"+a.sit))){s+=3;w.push("zu "+SL[a.sit])}
+  if(a.form!=="any"&&has(p,"form_"+a.form)){s+=2;w.push("in der gewünschten Form")}
+  if(has(p,"wizard_best"))s+=1;return{p:p,s:s,w:w}});
+ r.sort(function(x,y){return y.s-x.s||x.p.id-y.p.id});
+ var g=r.filter(function(x){return x.s>=5}).slice(0,3);if(g.length)return{l:g,fb:false};
+ return{l:r.filter(function(x){return has(x.p,"wizard_best")}).slice(0,3),fb:true}}
+function sel(k,v){return' aria-pressed="'+(S.a[k]===v)+'"'}
+function head(){var s=S.step;return'<div class="pf-top"><button class="pf-lnk" data-back'+(s===0||s===4?' style="visibility:hidden"':"")+'>Zurück</button><span class="pf-mu">'+(s<4?"Schritt "+(s+1)+" von 4":"Ergebnis")+'</span><button class="pf-lnk" data-close>Schließen</button></div><div class="pf-bar"><i style="width:'+Math.min(s+1,4)*25+'%"></i></div>'}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function draw(){var s=S.step,a=S.a,b="";
+ if(S.conf){md.innerHTML='<h2 id="pf-ttl" tabindex="-1">'+(S.conf==="close"?"Wirklich schließen?":"Neu starten?")+'</h2><p>Deine Antworten gehen dabei verloren.</p><div class="pf-foot"><button class="pf-btn" data-yes>Ja, verwerfen</button><button class="pf-btn pf-sec" data-no>Abbrechen</button></div>';return fin()}
+ if(s<2){var q=Q[s];b='<h2 id="pf-ttl" tabindex="-1">'+q.t+'</h2><p class="pf-mu">'+q.h+'</p>'+q.o.map(function(o){return'<button class="pf-opt" data-k="'+q.k+'" data-v="'+o[0]+'"'+sel(q.k,o[0])+'>'+o[1]+'</button>'}).join("")}
+ if(s===2)b='<h2 id="pf-ttl" tabindex="-1">Deine Präferenzen</h2><p><b>Bevorzugte Form</b></p><div class="pf-chips">'+[["capsule","Kapseln"],["powder","Pulver"],["liquid","Tropfen"],["any","Keine Präferenz"]].map(function(o){return'<button class="pf-opt" data-k="form" data-v="'+o[0]+'"'+sel("form",o[0])+'>'+o[1]+'</button>'}).join("")+'</div><p><b>Ernährung (optional)</b></p><div class="pf-chips">'+[["vegan","Nur vegan"],["any","Keine Präferenz"]].map(function(o){return'<button class="pf-opt" data-k="diet" data-v="'+o[0]+'" aria-pressed="'+((a.diet||"any")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
+ if(s===3)b='<h2 id="pf-ttl" tabindex="-1">Bevor wir Empfehlungen zeigen</h2><p><b>Bist du schwanger, stillst du oder nimmst du Medikamente?</b></p>'+[["yes","Trifft auf mich zu"],["none","Nichts davon"],["unsure","Nicht sicher"]].map(function(o){return'<button class="pf-opt" data-sf="'+o[0]+'" aria-pressed="'+(S.safety===o[0])+'">'+o[1]+'</button>'}).join("")+'<p class="pf-mu">Bei „Trifft zu“ oder „Nicht sicher“ zeigen wir nur Produkte, die nach unseren Sicherheitsregeln zulässig sind.</p>';
+ if(s<4)b+='<div class="pf-err" role="alert">'+S.err+'</div><div class="pf-foot"><button class="pf-btn" data-next>'+(s===3?"Empfehlungen ansehen":"Weiter")+'</button></div>';
+ if(s===4){if(failed||!P){b='<h2 id="pf-ttl" tabindex="-1">'+(failed?"Das hat nicht geklappt":"Einen Moment …")+'</h2>'+(failed?'<p>Wir konnten deine Empfehlungen nicht laden. Deine Antworten bleiben für diese Sitzung erhalten.</p><button class="pf-btn" data-retry>Erneut versuchen</button>':"")}
+  else{var r=pick(),flag=S.safety!=="none";b='<h2 id="pf-ttl" tabindex="-1">'+(r.l.length?"Deine Empfehlungen":"Keine passende Empfehlung")+'</h2>';
+   if(!r.l.length)b+='<p>Wir können anhand dieser Antworten kein geeignetes Produkt empfehlen.</p><button class="pf-btn pf-sec" data-edit>Antworten ändern</button>';
+   else b+=(r.fb?'<p class="pf-mu">Kein genauer Treffer. Hier sind zulässige Bestseller.</p>':"")+r.l.map(function(x,i){return'<div class="pf-res"><div class="pf-img">'+(x.p.img?'<img src="'+esc(x.p.img)+(x.p.img.indexOf("?")>-1?"&":"?")+'width=240" alt="" loading="lazy">':'<i></i>')+'</div><div>'+(i===0&&!r.fb?'<span class="pf-tag">Top-Empfehlung</span>':"")+'<b class="pf-name">'+esc(x.p.n)+'</b><div class="pf-mu">'+(r.fb?"Beliebt bei unseren Kund:innen.":"Passt "+x.w.join(" und ")+".")+'</div><div class="pf-price">'+money(x.p.price)+'</div></div><div class="pf-acts"><a class="pf-btn pf-sec" href="'+esc(x.p.url)+'" data-pv="'+x.p.id+'">Ansehen</a><button class="pf-btn" data-addw="'+x.p.variant+'" data-pid="'+x.p.id+'">In den Warenkorb</button></div></div>'}).join("");
+   track("wizard_result",{count:r.l.length,fallback:r.fb});
+   b+='<div class="pf-note'+(flag?" pf-s":"")+'"><b>Sprich bitte mit deiner Ärztin oder deinem Arzt</b>, wenn du schwanger bist, stillst oder Medikamente nimmst.'+(flag?" <b>Das gilt für dich: Bitte hole vor der Einnahme ärztlichen Rat ein.</b>":"")+'</div><div class="pf-foot"><button class="pf-lnk" data-edit>Antworten ändern</button><button class="pf-lnk" data-restart>Neu starten</button></div>'}}
+ md.innerHTML=head()+b;fin()}
+function fin(){var t=document.getElementById("pf-ttl");if(t){t.focus();live.textContent=t.textContent}}
+function open_(loc){opener=document.activeElement;if(!ov)build();reset();track("wizard_entry_click",{location:loc});track("wizard_start");ov.classList.add("pf-on");document.body.style.overflow="hidden";draw()}
+function done(){ov.classList.remove("pf-on");document.body.style.overflow="";if(opener&&opener.focus)opener.focus()}
+function tryClose(){if(S.conf)return;if(S.step>0||Object.keys(S.a).length||S.safety){S.conf="close";draw()}else{track("wizard_exit",{step:S.step+1});done()}}
+function req(){var s=S.step;return s<2?!!S.a[Q[s].k]:s===2?!!S.a.form:s===3?!!S.safety:true}
+document.addEventListener("click",function(e){var o=e.target.closest("[data-pf-open]");if(o){e.preventDefault();return open_(o.getAttribute("data-pf-open"))}
+ var t=e.target.closest("#pf-ov button,#pf-ov a");if(!t)return;var d=t.dataset;
+ if(d.k){S.a[d.k]=d.v;S.err="";return draw()}if(d.sf){S.safety=d.sf;S.err="";return draw()}
+ if(t.hasAttribute("data-next")){if(!req()){S.err="Bitte wähle eine Antwort, um fortzufahren.";draw();live.textContent=S.err;return}track("wizard_step_complete",{step:S.step+1});S.step++;S.err="";draw();if(S.step===4)load(draw);return}
+ if(t.hasAttribute("data-back")){S.step=Math.max(0,S.step-1);S.err="";return draw()}
+ if(t.hasAttribute("data-close"))return tryClose();
+ if(t.hasAttribute("data-restart")){S.conf="restart";return draw()}
+ if(t.hasAttribute("data-edit")){S.step=0;return draw()}
+ if(t.hasAttribute("data-no")){S.conf=null;return draw()}
+ if(t.hasAttribute("data-yes")){if(S.conf==="close"){track("wizard_exit",{step:S.step+1});done()}else{track("wizard_restart");reset();draw()}return}
+ if(t.hasAttribute("data-retry")){failed=false;draw();return load(draw)}
+ if(d.pv)return track("wizard_product_click",{product_id:+d.pv});
+ if(d.addw){if(t.disabled)return;t.disabled=true;
+  fetch("/cart/add.js",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{id:Number(d.addw),quantity:1}]})})
+  .then(function(r){if(!r.ok)throw 0;track("wizard_add_to_cart",{product_id:+d.pid});t.textContent="Hinzugefügt ✓";document.dispatchEvent(new CustomEvent("cart:refresh"))})
+  .catch(function(){t.disabled=false;t.textContent="Nicht verfügbar – erneut versuchen"})}});
+document.addEventListener("keydown",function(e){if(!ov||!ov.classList.contains("pf-on"))return;
+ if(e.key==="Escape"){e.preventDefault();if(S.conf){S.conf=null;draw()}else tryClose()}
+ if(e.key==="Tab"){var f=[].slice.call(md.querySelectorAll("button,a[href]")).filter(function(x){return x.offsetParent&&x.style.visibility!=="hidden"&&!x.disabled});if(!f.length)return;var i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+})();
+</script>
+{% endraw %}
+{% schema %}
+{
+  "name": "Product finder",
+  "settings": [
+    {"type": "header", "content": "Colors (SinoPlaSan defaults)"},
+    {"type": "checkbox", "id": "check_stock", "label": "Nur lieferbare Produkte empfehlen (im Test aus lassen)", "default": false},
+    {"type": "color", "id": "accent", "label": "Accent / headings", "default": "#004443"},
+    {"type": "color", "id": "cta", "label": "Button", "default": "#fa8c53"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#ffffff"},
+    {"type": "color", "id": "ink", "label": "Text", "default": "#000c04"},
+    {"type": "color", "id": "soft", "label": "Soft (progress, borders)", "default": "#dcefe8"}
+  ]
+}
+{% endschema %}
