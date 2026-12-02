@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Produktfinder v2 – SinoPlaSan Prototyp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Unbounded:wght@800&display=swap">
+<style>
+:root{--teal:#004443;--ink:#000c04;--mint:#dcefe8;--turq:#1fc0a5;--orange:#fa8c53;--amber:#ffb74a;--red:#f83a3a;--green:#00a341;--bg:#fff;--sf:#fff;--mu:#4a5a54;--ln:#cfe0d9;--warn:#fff1dc;
+--sh:0 5px 15px rgba(0,12,4,.1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#00201f;--sf:#003433;--ink:#e9f6f1;--mint:#0b4a47;--mu:#a9c4bb;--ln:#1f5a56;--warn:#4a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#00201f;--sf:#003433;--ink:#e9f6f1;--mint:#0b4a47;--mu:#a9c4bb;--ln:#1f5a56;--warn:#4a3516;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 "Open Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;font-weight:800;margin:0 0 12px;line-height:1.2}
+h1{font-size:clamp(28px,6vw,48px)}h2{font-size:clamp(22px,4vw,32px)}h3{font-size:22px}
+.demo{background:var(--amber);color:#000c04;font-size:13px;padding:8px 16px;text-align:center}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--teal);color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px}
+.logo{font:800 18px Unbounded,sans-serif;margin-right:auto;letter-spacing:.02em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe9e2;font:600 13px "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:10px;border-radius:12px;cursor:pointer;min-height:44px}
+nav button.on{background:rgba(255,255,255,.14);color:#fff}
+.btn{background:var(--orange);color:var(--ink);border:0;border-radius:12px;padding:12px 20px;min-height:44px;font:600 14px "Open Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{filter:brightness(.95)}
+.btn.sec{background:transparent;color:inherit;border:2px solid currentColor}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+.hero{background:var(--teal);color:#fff;border-radius:24px;padding:32px 24px;margin-bottom:24px}
+.hero p{max-width:520px}
+.banner{background:var(--mint);border-radius:24px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:24px;padding:16px;box-shadow:var(--sh)}
+.ph{background:var(--mint);border-radius:12px;height:110px;display:grid;place-items:center;color:var(--mu);font-size:12px;margin-bottom:12px}
+.badge{display:inline-block;background:var(--mint);color:var(--teal);border-radius:30px;padding:2px 12px;font-size:12px;font-weight:600;margin:0 4px 4px 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge{color:var(--ink)}}
+.price{font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mu{color:var(--mu);font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(0,12,4,.6);z-index:20;display:none;align-items:stretch;justify-content:center}
+.ov.show{display:flex}
+.md{background:var(--bg);color:var(--ink);width:100%;overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:768px){.ov{align-items:center;padding:16px}.md{max-width:600px;max-height:92vh;border-radius:24px;box-shadow:var(--sh)}}
+@media(min-width:1280px){.md.wide{max-width:900px;display:grid;grid-template-columns:1fr 240px;gap:20px}}
+.side{background:var(--mint);border-radius:24px;padding:16px;display:none}
+@media(min-width:1280px){.side{display:block}}
+.bar{height:8px;background:var(--mint);border-radius:30px;overflow:hidden;margin:8px 0 16px}.bar i{display:block;height:100%;background:var(--turq)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lnk{background:none;border:0;color:inherit;text-decoration:underline;font:600 14px "Open Sans",sans-serif;cursor:pointer;min-height:44px;padding:0 8px}
+.opt{display:block;width:100%;text-align:left;min-height:48px;background:var(--sf);color:var(--ink);border:2px solid var(--ln);border-radius:12px;padding:10px 16px;margin:8px 0;font:inherit;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .opt{width:auto;margin:0}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom:6px}
+.err{color:var(--red);font-size:14px;min-height:22px}
+.note{background:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;margin:16px 0}
+.note.s{border:2px solid var(--orange)}
+.res{border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--sf)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="demo"><b>Prototyp:</b> Produktnamen, Preise und Links stammen aus dem SinoPlaSan-Produktexport. Zuordnung zu Zielen, Situationen, Vegan- und Sicherheits-Flags ist ein Vorschlag und noch nicht freigegeben. Keine medizinische Beratung.</div>
+<header>
+  <span class="logo">SinoPlaSan</span>
+  <nav aria-label="Prototyp-Seiten">
+    <button data-v="home" class="on">Start</button><button data-v="cat">Kategorie</button><button data-v="pdp">Produkt</button><button data-v="cart">Warenkorb (<span id="cc">0</span>)</button>
+  </nav>
+  <button class="btn" data-entry="header">Finde dein Produkt</button>
+</header>
+<main id="view"></main>
+<div class="ov" id="ov"><div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="ttl"></div></div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+var P=[{"id": 1, "n": "Omega-3 Algenöl Kapseln mit DHA & EPA", "url": "https://sinoplasan.de/products/omega-3-algenol-dha-epa", "goal": "heart", "sit": ["busy", "plant"], "form": "capsule", "vegan": true, "best": true, "stock": true, "safe": false, "price": 26.0}, {"id": 2, "n": "Omega-3 Algenöl DHA & EPA 20 ml", "url": "https://sinoplasan.de/products/omega-3-algenol-dha-epa-mit-geschmack-20ml", "goal": "heart", "sit": ["busy", "plant"], "form": "liquid", "vegan": true, "best": true, "stock": true, "safe": false, "price": 7.0}, {"id": 3, "n": "Omega-3 Algenöl PUR mit DHA & EPA (max. 3 Monate haltbar)", "url": "https://sinoplasan.de/products/omega-3-algenol-pur-vit-e", "goal": "heart", "sit": ["busy", "plant"], "form": "liquid", "vegan": true, "best": true, "stock": true, "safe": false, "price": 26.0}, {"id": 4, "n": "Magnesiumbisglycinat 2250 mg – 180 Kapseln", "url": "https://sinoplasan.de/products/magnesiumbisglycinat-180-kapseln", "goal": "energy", "sit": ["busy", "sport"], "form": "capsule", "vegan": false, "best": false, "stock": true, "safe": false, "price": 18.9}, {"id": 5, "n": "Vitamin B Komplex", "url": "https://sinoplasan.de/products/vitamin-b-komplex", "goal": "energy", "sit": ["busy"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 24.9}, {"id": 6, "n": "Eisen 40 mg + Vitamin C 40 mg", "url": "https://sinoplasan.de/products/eisen-40-mg-vitamin-c-40-mg", "goal": "energy", "sit": ["busy"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 17.0}, {"id": 7, "n": "Astaxanthin Tropfen", "url": "https://sinoplasan.de/products/astaxanthin-tropfen", "goal": "immune", "sit": ["season", "sport"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 19.0}, {"id": 8, "n": "Quercetin 500 mg MONO", "url": "https://sinoplasan.de/products/quercetin-500-mg-mono", "goal": "immune", "sit": ["season"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 34.0}, {"id": 9, "n": "PMA Zeolith Kapseln 410 mg", "url": "https://sinoplasan.de/products/pma-zeolith-410-mg-100-kapseln", "goal": "gut", "sit": ["busy"], "form": "capsule", "vegan": false, "best": false, "stock": true, "safe": false, "price": 23.9}, {"id": 10, "n": "PMA Zeolith Pulver", "url": "https://sinoplasan.de/products/pma-zeolith-100g-pulver", "goal": "gut", "sit": ["busy"], "form": "powder", "vegan": false, "best": false, "stock": true, "safe": false, "price": 23.9}, {"id": 11, "n": "Coenzym Q10 100 mg MONO", "url": "https://sinoplasan.de/products/coenzym-q10-100-mg-mono", "goal": "energy", "sit": ["busy", "sport"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 48.0}, {"id": 12, "n": "Eisen flüssig mit Dattelextrakt", "url": "https://sinoplasan.de/products/eisen-flussig-mit-dattelextrakt", "goal": "energy", "sit": ["busy"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 15.5}, {"id": 13, "n": "Jod Tropfen 150 µg", "url": "https://sinoplasan.de/products/jod-tropfen-150-%C2%B5g", "goal": "energy", "sit": ["busy", "plant"], "form": "liquid", "vegan": true, "best": true, "stock": true, "safe": false, "price": 14.0}, {"id": 14, "n": "Magnesium 8-fach Komplex 400 mg | 180 Kapseln", "url": "https://sinoplasan.de/products/magnesium-8-fach-komplex-400-mg", "goal": "energy", "sit": ["busy", "sport"], "form": "capsule", "vegan": false, "best": true, "stock": true, "safe": false, "price": 17.0}, {"id": 15, "n": "Melatonin 1 mg Tropfen", "url": "https://sinoplasan.de/products/melatonin-1-mg-tropfen", "goal": "sleep", "sit": ["busy"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 19.9}, {"id": 16, "n": "Omega-3 Algenöl DHA & EPA mit Geschmack", "url": "https://sinoplasan.de/products/omega-3-algenol-dha-epa-100-ml-mit-geschmack", "goal": "heart", "sit": ["busy", "plant"], "form": "liquid", "vegan": true, "best": true, "stock": true, "safe": false, "price": 26.0}, {"id": 17, "n": "Zink 25 mg Tropfen", "url": "https://sinoplasan.de/products/zink-25-mg-tropfen", "goal": "immune", "sit": ["season"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 17.5}, {"id": 18, "n": "Selen 10 µg Tropfen", "url": "https://sinoplasan.de/products/selen-10-%C2%B5g-tropfen", "goal": "immune", "sit": ["season", "plant"], "form": "liquid", "vegan": true, "best": false, "stock": true, "safe": false, "price": 26.0}, {"id": 19, "n": "Bifidobacterium Bifidum Kapseln", "url": "https://sinoplasan.de/products/bifidobacterium-bifidum", "goal": "gut", "sit": ["busy"], "form": "capsule", "vegan": false, "best": false, "stock": true, "safe": false, "price": 29.0}, {"id": 20, "n": "Darmflora Kapseln", "url": "https://sinoplasan.de/products/darmflora", "goal": "gut", "sit": ["busy"], "form": "capsule", "vegan": false, "best": false, "stock": true, "safe": false, "price": 19.0}, {"id": 21, "n": "Darmflora Probi forte EM24", "url": "https://sinoplasan.de/products/darmflora-probi-forte-em24", "goal": "gut", "sit": ["busy"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 27.0}, {"id": 22, "n": "Vitamin B12 DUO 1000 µg Tropfen", "url": "https://sinoplasan.de/products/vitamin-b12-duo-1000-%C2%B5g-tropfen", "goal": "energy", "sit": ["busy"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 18.5}, {"id": 23, "n": "Vitamin B12 & Folsäure", "url": "https://sinoplasan.de/products/vitamin-b12-folsaure", "goal": "energy", "sit": ["busy"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 21.5}, {"id": 24, "n": "Vitamin D3 Öl 1000 IE Tropfen", "url": "https://sinoplasan.de/products/vitamin-d3-ol-1000-ie-tropfen", "goal": "immune", "sit": ["season"], "form": "liquid", "vegan": false, "best": false, "stock": true, "safe": false, "price": 14.9}, {"id": 25, "n": "Darmflora 30 AKTIV Kapseln", "url": "https://sinoplasan.de/products/darmflora-30-aktiv", "goal": "gut", "sit": ["busy"], "form": "capsule", "vegan": false, "best": false, "stock": true, "safe": false, "price": 22.0}, {"id": 26, "n": "BIO Acerola Vitamin C Pulver", "url": "https://sinoplasan.de/products/acerola-vitamin-c-bio-pulver", "goal": "immune", "sit": ["season"], "form": "powder", "vegan": false, "best": false, "stock": true, "safe": false, "price": 22.95}, {"id": 27, "n": "BIO Zink aus Guavenblättern + Vitamin C", "url": "https://sinoplasan.de/products/bio-zink-aus-guavenblattern-vitamin-c", "goal": "immune", "sit": ["season"], "form": "", "vegan": false, "best": false, "stock": true, "safe": false, "price": 24.0}];
+var GL={energy:"Energie",sleep:"Schlaf",gut:"Darm",immune:"Immunsystem",heart:"Herz"},SL={busy:"einen hektischen Alltag",sport:"regelmäßiges Training",plant:"pflanzliche Ernährung"},FL={capsule:"Kapseln",powder:"Pulver",liquid:"Tropfen"};
+var dl=window.dataLayer=window.dataLayer||[];
+function track(e,d){var o=Object.assign({event:e},d||{});dl.push(o);console.debug("[track]",o)} /* nie Antwortwerte senden */
+var cart=[],S={},opener=null,view="home";
+var $=function(s){return document.querySelector(s)},eur=function(n){return n.toFixed(2).replace(".",",")+" €"};
+function reset(){S={step:0,a:{},safety:null,conf:null,err:""}}reset();
+function ebtn(loc,txt,cls){return '<button class="btn '+(cls||"")+'" data-entry="'+loc+'">'+(txt||"Finde dein Produkt")+'</button>'}
+function card(p){return '<div class="card"><div class="ph">Foto folgt</div><h3 style="font-size:16px">'+p.n+'</h3><span class="badge">'+GL[p.goal]+'</span>'+(FL[p.form]?'<span class="badge">'+FL[p.form]+'</span>':'')+(p.best?'<span class="badge">Bestseller</span>':"")+'<div class="row"><span class="price">'+eur(p.price)+'</span><button class="btn sec" data-add="'+p.id+'">In den Warenkorb</button></div></div>'}
+function render(v){view=v;document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});var m=$("#view");
+ if(v==="home")m.innerHTML='<section class="hero"><h1>Welches Produkt passt zu dir?</h1><p>Beantworte vier kurze Fragen und erhalte bis zu 3 passende Empfehlungen.</p>'+ebtn("homepage_hero","Kurzen Test starten")+'</section><h2>Bestseller</h2><div class="grid">'+P.filter(function(p){return p.best&&p.stock}).map(card).join("")+'</div>';
+ if(v==="cat")m.innerHTML='<h2>Alle Produkte</h2><div class="banner"><div><b>Nicht sicher, welches Produkt?</b><div class="mu">Erhalte geführte Empfehlungen.</div></div>'+ebtn("category_banner","Empfehlungen erhalten")+'</div><div class="grid">'+P.map(card).join("")+'</div>';
+ if(v==="pdp")m.innerHTML='<div class="card" style="max-width:560px"><div class="ph">Foto folgt</div><h2>'+P[0].n+'</h2><p class="price">'+eur(P[0].price)+'</p><button class="btn" data-add="1">In den Warenkorb</button><div class="banner" style="margin:16px 0 0"><div><b>Nicht sicher?</b><div class="mu">Finde heraus, was zu dir passt.</div></div>'+ebtn("product_page")+'</div></div>';
+ if(v==="cart"){var it=cart.map(function(i){return P.filter(function(p){return p.id===i})[0]});m.innerHTML='<h2>Warenkorb</h2>'+(it.length?it.map(function(p){return '<div class="row"><span>'+p.n+'</span><b>'+eur(p.price)+'</b></div>'}).join(""):'<p class="mu">Dein Warenkorb ist leer.</p>')+'<div class="banner" style="margin-top:20px"><div><b>Fehlt noch etwas?</b><div class="mu">Finde dein Produkt in vier Schritten.</div></div>'+ebtn("cart")+'</div>'}}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){render(b.dataset.v)}});
+
+/* Wizard */
+var Q=[
+{t:"Was möchtest du unterstützen?",h:"Wähle ein Ziel.",k:"goal",o:[["energy","Energie"],["sleep","Schlaf"],["gut","Darm"],["immune","Immunsystem"],["heart","Herz"]]},
+{t:"Was passt am besten?",h:"Wähle eine Situation.",k:"sit",o:[["busy","Hektischer Alltag"],["sport","Regelmäßiges Training"],["plant","Pflanzliche Ernährung"],["none","Nicht sicher"]]}];
+function sel(k,v){return S.a[k]===v?' aria-pressed="true"':' aria-pressed="false"'}
+function open_(loc){opener=document.activeElement;reset();track("wizard_entry_click",{location:loc});track("wizard_start");$("#ov").classList.add("show");document.body.style.overflow="hidden";draw()}
+function done(){$("#ov").classList.remove("show");document.body.style.overflow="";if(opener&&opener.focus)opener.focus()}
+function req(){var s=S.step,a=S.a;if(s<2)return !!a[Q[s].k];if(s===2)return !!a.form;if(s===3)return !!S.safety;return true}
+function head(){var t=S.step<4?"Schritt "+(S.step+1)+" von 4":"Ergebnis";return '<div class="top"><button class="lnk" data-back'+(S.step===0||S.step===4?' style="visibility:hidden"':"")+'>Zurück</button><span class="mu">'+t+'</span><button class="lnk" data-close>Schließen</button></div><div class="bar"><i style="width:'+Math.min(S.step+1,4)*25+'%"></i></div>'}
+function pick(){var a=S.a,risk=S.safety!=="none";
+ var el=P.filter(function(p){return p.stock&&(!risk||p.safe)&&(a.diet!=="vegan"||p.vegan)});
+ var r=el.map(function(p){var s=0,w=[];if(p.goal===a.goal){s+=5;w.push("zu deinem Ziel „"+GL[p.goal]+"“")}if(a.sit!=="none"&&p.sit.indexOf(a.sit)>-1){s+=3;w.push("zu "+SL[a.sit])}if(a.form!=="any"&&p.form===a.form){s+=2;w.push("in der gewünschten Form")}if(p.best)s+=1;return{p:p,s:s,w:w}});
+ r.sort(function(x,y){return y.s-x.s||x.p.id-y.p.id});var g=r.filter(function(x){return x.s>=5}).slice(0,3);
+ if(g.length)return{l:g,fb:false};
+ var b=r.filter(function(x){return x.p.best}).slice(0,3);return{l:b,fb:true}}
+function draw(){var m=$("#md"),h=head(),s=S.step,a=S.a,body="";m.className="md"+(s<4?" wide":"");
+ if(S.conf){body='<h2 id="ttl" tabindex="-1">'+(S.conf==="close"?"Wirklich schließen?":"Neu starten?")+'</h2><p>Deine Antworten gehen dabei verloren.</p><div class="foot"><button class="btn" data-yes>Ja, verwerfen</button><button class="btn sec" data-no>Abbrechen</button></div>';m.innerHTML=body;return fin()}
+ if(s<2){var q=Q[s];body='<h2 id="ttl" tabindex="-1">'+q.t+'</h2><p class="mu">'+q.h+'</p>'+q.o.map(function(o){return '<button class="opt" data-k="'+q.k+'" data-v="'+o[0]+'"'+sel(q.k,o[0])+'>'+o[1]+'</button>'}).join("")}
+ if(s===2)body='<h2 id="ttl" tabindex="-1">Deine Präferenzen</h2><fieldset><legend>Bevorzugte Form</legend><div class="chips">'+[["capsule","Kapseln"],["powder","Pulver"],["liquid","Tropfen"],["any","Keine Präferenz"]].map(function(o){return '<button class="opt" data-k="form" data-v="'+o[0]+'"'+sel("form",o[0])+'>'+o[1]+'</button>'}).join("")+'</div></fieldset><fieldset><legend>Ernährung (optional)</legend><div class="chips">'+[["vegan","Nur vegan"],["any","Keine Präferenz"]].map(function(o){return '<button class="opt" data-k="diet" data-v="'+o[0]+'"'+(((a.diet||"any")===o[0])?' aria-pressed="true"':' aria-pressed="false"')+'>'+o[1]+'</button>'}).join("")+'</div></fieldset>';
+ if(s===3)body='<h2 id="ttl" tabindex="-1">Bevor wir Empfehlungen zeigen</h2><p><b>Bist du schwanger, stillst du oder nimmst du Medikamente?</b></p>'+[["yes","Trifft auf mich zu"],["none","Nichts davon"],["unsure","Nicht sicher"]].map(function(o){return '<button class="opt" data-sf="'+o[0]+'" aria-pressed="'+(S.safety===o[0])+'">'+o[1]+'</button>'}).join("")+'<p class="mu">Bei „Trifft zu“ oder „Nicht sicher“ zeigen wir nur Produkte, die nach den (noch zu genehmigenden) Sicherheitsregeln zulässig sind.</p>';
+ if(s<4)body+='<div class="err" id="err" role="alert">'+S.err+'</div><div class="foot"><button class="btn" data-next>'+(s===3?"Empfehlungen ansehen":"Weiter")+'</button></div>';
+ if(s===4){var r=pick(),flag=S.safety!=="none";
+  body='<h2 id="ttl" tabindex="-1">'+(r.l.length?"Deine Empfehlungen":"Keine passende Empfehlung")+'</h2>';
+  if(!r.l.length)body+='<p>Wir können anhand dieser Antworten kein geeignetes Produkt empfehlen.</p><button class="btn sec" data-edit>Antworten ändern</button>';
+  else{body+=(r.fb?'<p class="mu">Kein genauer Treffer. Hier sind zulässige Bestseller.</p>':'<p class="mu">Bis zu 3 verfügbare Produkte.</p>')+r.l.map(function(x){var why=r.fb?"Beliebt bei unseren Kund:innen.":"Passt "+x.w.join(" und ")+".";return '<div class="res"><b>'+x.p.n+'</b><div class="mu">'+why+'</div><div class="row"><span class="price">'+eur(x.p.price)+'</span><span><a class="btn sec" href="'+x.p.url+'" target="_blank" rel="noopener" data-pv="'+x.p.id+'">Produkt ansehen</a> <button class="btn" data-addw="'+x.p.id+'">In den Warenkorb</button></span></div></div>'}).join("")+'<button class="btn" data-all>Alle in den Warenkorb</button>';
+   track("wizard_result",{count:r.l.length,fallback:r.fb})}
+  if(!r.l.length)track("wizard_result",{count:0,fallback:false});
+  body+='<div class="note'+(flag?" s":"")+'"><b>Sprich bitte mit deiner Ärztin oder deinem Arzt</b>, wenn du schwanger bist, stillst oder Medikamente nimmst.'+(flag?' <b>Das gilt für dich: Bitte hole vor der Einnahme ärztlichen Rat ein.</b>':"")+' <span class="mu">(Wortlaut vorbehaltlich Freigabe)</span></div><div class="foot"><button class="lnk" data-edit>Antworten ändern</button><button class="lnk" data-restart>Neu starten</button></div>'}
+ m.innerHTML=h+body+(s<4?'':"");
+ if(s<4)m.innerHTML=h+body+'<aside class="side"><b>Deine Antworten</b><p class="mu">'+(a.goal?"Ziel: "+GL[a.goal]:"Noch nichts gewählt")+'</p></aside>';
+ fin()}
+function fin(){var t=$("#ttl");if(t){t.focus();$("#live").textContent=t.textContent}track("wizard_step_view",{step:S.step+1})}
+function ask(c){S.conf=c;draw()}
+function tryClose(){if(S.conf)return;if(S.step>0||Object.keys(S.a).length||S.safety)ask("close");else{track("wizard_exit",{step:S.step+1});done()}}
+function addp(id,src){cart.push(+id);$("#cc").textContent=cart.length;track("wizard_add_to_cart",{product_id:+id,source:src})}
+document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;var d=t.dataset;
+ if(d.entry)return open_(d.entry);
+ if(d.add&&!t.closest("#md")){addp(d.add,"list");return}
+ if(!t.closest("#md"))return;
+ if(d.k){S.a[d.k]=d.v;S.err="";return draw()}
+ if(d.sf){S.safety=d.sf;S.err="";return draw()}
+ if(t.hasAttribute("data-next")){if(!req()){S.err="Bitte wähle eine Antwort, um fortzufahren.";draw();$("#live").textContent=S.err;return}track("wizard_step_complete",{step:S.step+1});S.step++;S.err="";return draw()}
+ if(t.hasAttribute("data-back")){S.step=Math.max(0,S.step-1);S.err="";return draw()}
+ if(t.hasAttribute("data-close"))return tryClose();
+ if(t.hasAttribute("data-restart"))return ask("restart");
+ if(t.hasAttribute("data-edit")){S.step=0;return draw()}
+ if(t.hasAttribute("data-no")){S.conf=null;return draw()}
+ if(t.hasAttribute("data-yes")){if(S.conf==="close"){track("wizard_exit",{step:S.step+1});done()}else{track("wizard_restart");reset();draw()}return}
+ if(d.pv)return track("wizard_product_click",{product_id:+d.pv});
+ if(d.addw){addp(d.addw,"result");t.textContent="Hinzugefügt ✓";return}
+ if(t.hasAttribute("data-all")){pick().l.forEach(function(x){addp(x.p.id,"result_all")});t.textContent="Hinzugefügt ✓"}});
+document.addEventListener("keydown",function(e){if(!$("#ov").classList.contains("show"))return;
+ if(e.key==="Escape"){e.preventDefault();if(S.conf){S.conf=null;draw()}else tryClose()}
+ if(e.key==="Tab"){var f=[].slice.call($("#md").querySelectorAll("button,a[href]")).filter(function(x){return x.offsetParent&&x.style.visibility!=="hidden"});if(!f.length)return;var i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+render("home");
+</script>
+</body>
+</html>
